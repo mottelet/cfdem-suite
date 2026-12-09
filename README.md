@@ -35,7 +35,9 @@ About 1 to 2 hours and 5 GB. LIGGGHTS's `granular_styles.cpp` alone takes ~20 mi
     # rootless Podman without subuid range (see the Containerfile header):
     CONTAINERS_STORAGE_CONF=$PWD/podman-nodal/storage.conf podman build \
         --build-arg NOOP_CHOWN=1 -t cfdem-pfm:24.01-of6 .
-    docker save cfdem-pfm:24.01-of6 | gzip > cfdem-pfm-24.01-of6.tar.gz
+    docker tag cfdem-pfm:24.01-of6 ghcr.io/mottelet/cfdem-pfm:24.01-of6
+    docker push ghcr.io/mottelet/cfdem-pfm:24.01-of6    # needs: gh auth refresh -s write:packages
+    docker save cfdem-pfm:24.01-of6 | gzip > cfdem-pfm-24.01-of6.tar.gz   # offline copy
 
 ## Known points
 
