@@ -72,4 +72,11 @@ About 1 to 2 hours and 5 GB. LIGGGHTS's `granular_styles.cpp` alone takes ~20 mi
   script restricts it to the modules LIGGGHTS uses.
 * The tutorials' `Allrun.sh` deletes the results at the end; see the user guide
   for the explicit commands.
-* No license is set here yet; the upstream projects are GPL.
+
+## License
+
+The scripts and documentation of this repository are under the BSD 3-Clause
+license (see `LICENSE`). The software they download and build (LIGGGHTS-PFM,
+OpenFOAM, CFDEMcoupling-PFM, and the Debian packages in the image) keeps its own
+licenses, mostly GPL; the container image is a distribution of that software
+and is subject to them.
