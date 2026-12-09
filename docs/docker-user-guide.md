@@ -166,9 +166,29 @@ starts in it. The other options: `-it` gives you an interactive terminal
 (without it you cannot type commands), `--rm` deletes the container at exit
 (your files are safe: they are in your folder, not in the container).
 
-You get a shell *inside the container* (the prompt changes), where everything is
-already set up (OpenFOAM, LIGGGHTS, the solvers). Run the three steps (`ls`
-shows the same files as in the folder on your computer):
+You get a shell *inside the container*, where everything is already set up
+(OpenFOAM, LIGGGHTS, the solvers). Your prompt changes to something like:
+
+```
+root@aeb81d609c23:/work/case#
+```
+
+i.e. `user@container-id:current-folder#`: you appear as `root` (inside the
+container only, this is not an administrator of your computer), the
+hexadecimal number is the container's identifier (different each time), and
+you are in `/work/case`. `ls` shows the same files as in the folder on your
+computer:
+
+```
+root@aeb81d609c23:/work/case# ls
+Allrun.sh  CFD  DEM  parCFDDEMrun.sh  parDEMrun.sh  postrun.sh  prerun.sh  prerun_one2one.sh  run.config
+```
+
+If you used `--user $(id -u):$(id -g)` (Docker on Linux), the prompt reads
+`I have no name!@403edd7a5f73:/work/case$` instead. This is normal and
+harmless: the container just doesn't know your user name.
+
+Now run the three steps:
 
 ```bash
 # 1. fluid mesh
