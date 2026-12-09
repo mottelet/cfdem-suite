@@ -78,6 +78,12 @@ You should see `LIGGGHTS (Version LIGGGHTS-PFM 24.01 …)`. (The `head` is run i
 the container on purpose: piping the output of `podman run` into `head` on the
 host makes Podman print a harmless `write /dev/stdout: broken pipe` error.)
 
+> **The first `docker run` is slow.** The very first start of the image can
+> take from several seconds to a few minutes with nothing printed (the 5 GB image
+> is read from disk for the first time, and Podman may have to prepare it for
+> your user account). This happens only once: the following runs start in about a
+> second. Be patient, and don't interrupt it.
+
 ## 3. Work in a folder of your own
 
 ### Two separate worlds
