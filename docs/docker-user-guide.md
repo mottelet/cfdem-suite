@@ -17,20 +17,34 @@ Everything is installed in `/opt/cfdem`. The tutorials are in
 Apple-silicon Macs (M1/M2/…) are not supported natively (the image would run
 under slow emulation).
 
-**Docker or Podman?** Either works, with the same commands: where this guide
-writes `docker`, type `podman` if that is what your machine has (many Linux
-servers have Podman, which needs no administrator daemon). To check:
-`docker --version` or `podman --version`. If you have neither, ask your
-administrator, or install one: `sudo apt install podman` (Debian/Ubuntu) or
-`sudo dnf install podman` (Fedora/RHEL/Rocky). Rootless Podman needs a range of
-sub-user IDs for your account (`grep $USER /etc/subuid`); the installation
-usually sets it up.
+**Docker or Podman?** Either works. This guide always writes `docker`, using only
+options that Docker and Podman understand in the same way. To see what your
+machine has: `docker --version` or `podman --version`.
+
+> **If your machine has Podman but no `docker` command** (common on Linux
+> servers, where Podman needs no administrator daemon), add this line once to
+> your `~/.bashrc`:
+>
+> ```bash
+> alias docker=podman
+> ```
+>
+> then open a new terminal (or run `source ~/.bashrc`). From then on every
+> `docker …` command of this guide works unchanged.
+> An alias only exists in interactive shells; in scripts, cron jobs, etc., write
+> `podman` explicitly, or install the `podman-docker` package
+> (`sudo apt install podman-docker`) which provides a real `docker` command.
+
+If you have neither, ask your administrator, or install Podman:
+`sudo apt install podman` (Debian/Ubuntu) or `sudo dnf install podman`
+(Fedora/RHEL/Rocky). Rootless Podman needs a range of sub-user IDs for your
+account (`grep $USER /etc/subuid`); the installation usually sets it up.
 
 Differences to know (details in section 3):
 
 | | Docker (Linux) | Podman (rootless) |
 |---|---|---|
-| image names | `cfdem-pfm:24.01-of6` | same (`podman tag` makes it `localhost/cfdem-pfm:…`) |
+| image names | `cfdem-pfm:24.01-of6` | same (Podman shows it as `localhost/cfdem-pfm:…`) |
 | files created in your folder | belong to root, unless `--user $(id -u):$(id -g)` | belong to you, no option needed |
 | `--user` | recommended | not needed (and it can fail, see troubleshooting) |
 | SELinux machines | `-v …:/work:Z` | `-v …:/work:Z` |
@@ -44,20 +58,15 @@ docker pull ghcr.io/mottelet/cfdem-pfm:24.01-of6
 docker tag  ghcr.io/mottelet/cfdem-pfm:24.01-of6 cfdem-pfm:24.01-of6   # short name used below
 ```
 
-The download is about 1.7 GB. With Podman, always give the full registry name
-(`ghcr.io/…`): it has no default registry for short names.
-
-```bash
-podman pull ghcr.io/mottelet/cfdem-pfm:24.01-of6
-podman tag  ghcr.io/mottelet/cfdem-pfm:24.01-of6 cfdem-pfm:24.01-of6
-```
+The download is about 1.7 GB. Give the full registry name (`ghcr.io/…`) as above:
+Podman has no default registry for short names.
 
 *Without internet access to GitHub:* ask for the file `cfdem-pfm-24.01-of6.tar.gz`
-and load it with `docker load -i cfdem-pfm-24.01-of6.tar.gz` (or `podman load -i …`).
+and load it with `docker load -i cfdem-pfm-24.01-of6.tar.gz`.
 
 *Advanced:* build it yourself from the repository
 (<https://github.com/mottelet/cfdem-suite>) with
-`docker build --build-arg JOBS=8 -t cfdem-pfm:24.01-of6 .` (or `podman build …`) — this takes 1 to 2 hours.
+`docker build --build-arg JOBS=8 -t cfdem-pfm:24.01-of6 .` — this takes 1 to 2 hours.
 
 ## 2. Check that it works
 
