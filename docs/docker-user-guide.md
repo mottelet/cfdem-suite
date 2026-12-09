@@ -23,18 +23,20 @@ In the commands below, `docker` can be replaced by `podman`.
 
 ## 1. Get the image
 
-Download `cfdem-pfm-24.01-of6.tar.gz` (about 1.7 GB) from
-**`<LOCATION TO BE FILLED IN>`**, then load it:
-
 ```bash
-docker load -i cfdem-pfm-24.01-of6.tar.gz
-docker images          # should list cfdem-pfm  24.01-of6
+docker pull ghcr.io/mottelet/cfdem-pfm:24.01-of6
+docker tag  ghcr.io/mottelet/cfdem-pfm:24.01-of6 cfdem-pfm:24.01-of6   # short name used below
 ```
 
-(Alternative for advanced users: build it yourself from `Containerfile` and
-`install_cfdem.sh` with
-`docker build --build-arg JOBS=8 -t cfdem-pfm:24.01-of6 -f Containerfile .`
-— this takes 1 to 2 hours.)
+The download is about 1.7 GB. (With Podman, use the full name
+`docker.io`-style: `podman pull ghcr.io/mottelet/cfdem-pfm:24.01-of6`.)
+
+*Without internet access to GitHub:* ask for the file `cfdem-pfm-24.01-of6.tar.gz`
+and load it with `docker load -i cfdem-pfm-24.01-of6.tar.gz`.
+
+*Advanced:* build it yourself from the repository
+(<https://github.com/mottelet/cfdem-suite>) with
+`docker build --build-arg JOBS=8 -t cfdem-pfm:24.01-of6 .` — this takes 1 to 2 hours.
 
 ## 2. Check that it works
 
