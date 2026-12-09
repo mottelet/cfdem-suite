@@ -11,6 +11,28 @@ Scripts to build, and to run in a container, the CFD-DEM toolchain:
 The upstream sources are downloaded at build time; the pinned commits are at
 the top of `install_cfdem.sh`. This repository only contains the build recipe.
 
+## Quick start: use the ready-made image
+
+A prebuilt image (x86_64 Linux, Docker or Podman, about 1.7 GB to download) is
+published on the GitHub Container Registry, so you don't need to build anything:
+
+    docker pull ghcr.io/mottelet/cfdem-pfm:24.01-of6
+    docker tag  ghcr.io/mottelet/cfdem-pfm:24.01-of6 cfdem-pfm:24.01-of6
+
+    # copy a tutorial into a folder of yours and work on it from the container
+    mkdir -p ~/cfdem-work && cd ~/cfdem-work
+    docker run --rm -v "$PWD":/work cfdem-pfm:24.01-of6 \
+        cp -r /opt/cfdem/CFDEM/CFDEMcoupling/tutorials/cfdemSolverPiso/ErgunTestMPI /work/
+    cd ErgunTestMPI
+    docker run --rm -it -v "$PWD":/work/case -w /work/case cfdem-pfm:24.01-of6
+
+Inside the container, OpenFOAM, LIGGGHTS and the CFDEM solvers are ready to use
+(`blockMesh`, `mpirun -np 4 liggghts -in ...`, `mpirun -np 4 cfdemSolverPiso -parallel`).
+On Linux with Docker add `--user $(id -u):$(id -g)`; with SELinux use `-v ...:/work:Z`.
+
+**Step-by-step instructions, ParaView post-processing and troubleshooting:
+[docs/docker-user-guide.md](docs/docker-user-guide.md).**
+
 ## Contents
 
 * `install_cfdem.sh` — downloads and builds everything under `$PREFIX`
