@@ -44,8 +44,8 @@ On Linux with Docker add `--user $(id -u):$(id -g)`; with SELinux use `-v ...:/w
   options (`PREFIX`, `JOBS`, `SKIP_TEST`, `VTK_DIR`). Then `source $PREFIX/CFDEM/env.sh`.
 * `Containerfile` — Debian 12 image that runs the script (VTK from Debian).
 * `docs/docker-user-guide.md` — how end users load the image and run test cases.
-* `podman-nodal/storage.conf.example` — Podman storage settings needed on a
-  machine with rootless Podman, no subuid range and a small NFS home.
+* `podman-example/storage.conf.example` — example Podman storage settings for a
+  machine with rootless Podman, no subuid range and a network-file-system home.
 
 ## Native build
 
@@ -54,15 +54,58 @@ On Linux with Docker add `--user $(id -u):$(id -g)`; with SELinux use `-v ...:/w
 
 About 1 to 2 hours and 5 GB. LIGGGHTS's `granular_styles.cpp` alone takes ~20 min.
 
-## Image
+## Building the image yourself
+
+You need Docker or Podman and about 10 GB of free disk space during the build
+(the image itself is about 5 GB). From the root of this repository:
 
     docker build --build-arg JOBS=8 -t cfdem-pfm:24.01-of6 .
-    # rootless Podman without subuid range (see the Containerfile header):
-    CONTAINERS_STORAGE_CONF=$PWD/podman-nodal/storage.conf podman build \
-        --build-arg NOOP_CHOWN=1 -t cfdem-pfm:24.01-of6 .
-    docker tag cfdem-pfm:24.01-of6 ghcr.io/mottelet/cfdem-pfm:24.01-of6
-    docker push ghcr.io/mottelet/cfdem-pfm:24.01-of6    # needs: gh auth refresh -s write:packages
-    docker save cfdem-pfm:24.01-of6 | gzip > cfdem-pfm-24.01-of6.tar.gz   # offline copy
+
+`JOBS` is the number of parallel compile jobs (default 16). The build takes 1 to
+2 hours: it compiles LIGGGHTS-PFM, OpenFOAM 6 and CFDEMcoupling-PFM, then runs
+the Ergun tutorial as a test, and fails if anything is missing.
+
+**What you get:** an image named `cfdem-pfm:24.01-of6` in your *local* image
+storage (not a file in the repository folder). `docker images` lists it. You can
+use it right away, no registry needed, exactly as in
+[docs/docker-user-guide.md](docs/docker-user-guide.md) (the tag `cfdem-pfm:24.01-of6`
+is the name used there).
+
+**Rootless Podman without a subuid range** (no entry for your login in
+`/etc/subuid`, typical on some shared servers): use the extra option
+`NOOP_CHOWN=1`, and if your home is on a network file system, put the storage on
+a local disk with a `storage.conf` (copy and edit
+`podman-example/storage.conf.example`: set `graphroot` to a local folder and
+`runroot` to `/run/user/<your-uid>/containers`; `id -u` gives your uid):
+
+    CONTAINERS_STORAGE_CONF=$PWD/storage.conf podman build \
+        --build-arg NOOP_CHOWN=1 --build-arg JOBS=8 -t cfdem-pfm:24.01-of6 .
+
+### Keeping the image as a file (to copy it to another machine)
+
+    docker save cfdem-pfm:24.01-of6 | gzip > cfdem-pfm-24.01-of6.tar.gz
+
+This writes a single compressed archive of about 1.7 GB. Copy it with `scp` or
+`rsync`, and on the other machine:
+
+    docker load -i cfdem-pfm-24.01-of6.tar.gz
+
+which makes `cfdem-pfm:24.01-of6` available there, with no build and no registry.
+
+### Advanced: publishing the image on a registry
+
+Optional, only useful to let other people download the image with `docker pull`.
+Any registry works; the example uses the GitHub Container Registry (replace
+`<github-user>` by your GitHub login, in lower case):
+
+    gh auth refresh -s write:packages                       # one-time: token scope
+    gh auth token | docker login ghcr.io -u <github-user> --password-stdin
+    docker tag  cfdem-pfm:24.01-of6 ghcr.io/<github-user>/cfdem-pfm:24.01-of6
+    docker push ghcr.io/<github-user>/cfdem-pfm:24.01-of6
+
+A new package is private. To let anyone pull it, make it public in the package
+settings on the GitHub web page. Users then `docker pull` the full
+`ghcr.io/<github-user>/cfdem-pfm:24.01-of6` name.
 
 ## Known points
 

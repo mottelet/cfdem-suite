@@ -1,0 +1,10 @@
+# Example for rootless Podman when the home directory is on a network file
+# system and there is no subuid/subgid range for the account.
+# Use:  CONTAINERS_STORAGE_CONF=/path/to/this/file podman build ...
+# Replace <your-login> and <your-uid> (output of `id -u`).
+[storage]
+driver = "overlay"
+graphroot = "/scratch/<your-login>/containers/storage"   # a LOCAL disk
+runroot = "/run/user/<your-uid>/containers"
+[storage.options.overlay]
+ignore_chown_errors = "true"
