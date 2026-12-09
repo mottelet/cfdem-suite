@@ -71,9 +71,53 @@ host makes Podman print a harmless `write /dev/stdout: broken pipe` error.)
 
 ## 3. Work in a folder of your own
 
-The container is disposable: anything written *inside* it is lost when it exits.
-Your files must live in a folder of your computer that you share with the
-container. Create one and copy a tutorial into it:
+### Two separate worlds
+
+A container is like a small separate computer with its own file system: it
+has its own `/opt/cfdem` (the software) and its own `/work`, `/tmp`, … It does
+**not** see your home directory or any file of your computer, and **everything
+written inside it is thrown away when it exits** (that is what `--rm` means).
+
+So your simulation files must live on *your* computer, and you must explicitly
+"plug" a folder of your computer into the container. This is called a *bind
+mount* or *volume*, and it is the `-v` option:
+
+```
+-v  <folder on your computer> : <where it appears in the container>
+        host side                       container side
+```
+
+It is not a copy: it is the **same folder** seen from two places. A file created
+by the container shows up immediately on your computer, and a file you edit on
+your computer with your usual editor is immediately seen by the container.
+
+```
+ your computer                          container
+ ~/cfdem-work/            ─── -v ───►   /work/
+ ~/cfdem-work/ErgunTestMPI/             /work/ErgunTestMPI/
+```
+
+### Where do the names `/work` and `/work/case` come from?
+
+Nowhere special: they are just names I chose for the container side, and you
+can pick others (`-v "$PWD":/data` works as well). Only the container side is
+free; the host side must be an existing folder of your computer. In this
+guide:
+
+* `/work` is where we plug your work folder when we only need to copy files,
+* `/work/case` is where we plug *one case folder* when we run it, and `-w
+  /work/case` ("working directory") makes the container start in it, as if
+  you had typed `cd /work/case`.
+
+`"$PWD"` is the shell's name for the current folder (the quotes protect names
+containing spaces), so `-v "$PWD":/work/case` means "plug the folder I am in
+now as `/work/case`". Use `-v ~/cfdem-work:/work` to name the host folder
+explicitly instead.
+
+### Copy a tutorial into your folder
+
+The tutorials are inside the image (in `/opt/cfdem/...`), which you cannot
+change and which is discarded after each run. Copy one to your folder first:
 
 ```bash
 mkdir -p ~/cfdem-work && cd ~/cfdem-work
@@ -82,7 +126,10 @@ docker run --rm -v "$PWD":/work cfdem-pfm:24.01-of6 \
     cp -r /opt/cfdem/CFDEM/CFDEMcoupling/tutorials/cfdemSolverPiso/ErgunTestMPI /work/
 ```
 
-`-v "$PWD":/work` makes the current folder visible as `/work` in the container.
+Read it from the container's point of view: "start the image, plug
+`~/cfdem-work` as `/work`, run `cp` to copy the tutorial from the image into
+`/work`, and exit". Afterwards, `ls ~/cfdem-work` on your computer shows a new
+folder `ErgunTestMPI`: it was written into `/work`, which *is* your folder.
 
 Notes:
 * **Docker on Linux (not Podman):** add `--user $(id -u):$(id -g)` to every `docker run`, so
@@ -105,8 +152,14 @@ cd ~/cfdem-work/ErgunTestMPI
 docker run --rm -it -v "$PWD":/work/case -w /work/case cfdem-pfm:24.01-of6
 ```
 
-You get a shell where everything is already set up (OpenFOAM, LIGGGHTS, the
-solvers). Run the three steps:
+Here the case folder itself is plugged as `/work/case` and the container
+starts in it. The other options: `-it` gives you an interactive terminal
+(without it you cannot type commands), `--rm` deletes the container at exit
+(your files are safe: they are in your folder, not in the container).
+
+You get a shell *inside the container* (the prompt changes), where everything is
+already set up (OpenFOAM, LIGGGHTS, the solvers). Run the three steps (`ls`
+shows the same files as in the folder on your computer):
 
 ```bash
 # 1. fluid mesh
@@ -127,7 +180,9 @@ exit
 ```
 
 The run is finished when the solver prints `Finalising parallel run`.
-Results are now in your folder `~/cfdem-work/ErgunTestMPI`:
+Typing `exit` leaves the container (it is deleted), and you are back in your
+normal shell. The results are in your folder `~/cfdem-work/ErgunTestMPI`, because
+`/work/case` was that folder:
 
 * `CFD/0.1/` — fluid fields at the last time (`p`, `U`, `voidfraction`, …),
 * `CFD/VTK/` — the same as VTK files,
