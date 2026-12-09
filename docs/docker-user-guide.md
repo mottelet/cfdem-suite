@@ -96,6 +96,10 @@ mount* or *volume*, and it is the `-v` option:
         host side                       container side
 ```
 
+The names used on the container side below (`/work`, `/work/case`) are
+arbitrary: you can change them to whatever you like. (`"$PWD"` is the shell's
+name for the current folder; the quotes protect names containing spaces.)
+
 It is not a copy: it is the **same folder** seen from two places. A file created
 by the container shows up immediately on your computer, and a file you edit on
 your computer with your usual editor is immediately seen by the container.
@@ -105,23 +109,6 @@ your computer with your usual editor is immediately seen by the container.
  ~/cfdem-work/            ─── -v ───►   /work/
  ~/cfdem-work/ErgunTestMPI/             /work/ErgunTestMPI/
 ```
-
-### Where do the names `/work` and `/work/case` come from?
-
-Nowhere special: they are just names I chose for the container side, and you
-can pick others (`-v "$PWD":/data` works as well). Only the container side is
-free; the host side must be an existing folder of your computer. In this
-guide:
-
-* `/work` is where we plug your work folder when we only need to copy files,
-* `/work/case` is where we plug *one case folder* when we run it, and `-w
-  /work/case` ("working directory") makes the container start in it, as if
-  you had typed `cd /work/case`.
-
-`"$PWD"` is the shell's name for the current folder (the quotes protect names
-containing spaces), so `-v "$PWD":/work/case` means "plug the folder I am in
-now as `/work/case`". Use `-v ~/cfdem-work:/work` to name the host folder
-explicitly instead.
 
 ### Copy a tutorial into your folder
 
