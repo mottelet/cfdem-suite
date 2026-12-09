@@ -62,10 +62,12 @@ and load it with `docker load -i cfdem-pfm-24.01-of6.tar.gz` (or `podman load -i
 ## 2. Check that it works
 
 ```bash
-docker run --rm cfdem-pfm:24.01-of6 liggghts -h | head -2
+docker run --rm cfdem-pfm:24.01-of6 bash -c 'liggghts -h | head -2'
 ```
 
-You should see `LIGGGHTS (Version LIGGGHTS-PFM 24.01 …)`.
+You should see `LIGGGHTS (Version LIGGGHTS-PFM 24.01 …)`. (The `head` is run inside
+the container on purpose: piping the output of `podman run` into `head` on the
+host makes Podman print a harmless `write /dev/stdout: broken pipe` error.)
 
 ## 3. Work in a folder of your own
 
