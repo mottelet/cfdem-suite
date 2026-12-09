@@ -14,7 +14,9 @@ the top of `install_cfdem.sh`. This repository only contains the build recipe.
 ## Quick start: use the ready-made image
 
 A prebuilt image (x86_64 Linux, Docker or Podman, about 1.7 GB to download) is
-published on the GitHub Container Registry, so you don't need to build anything:
+published on the GitHub Container Registry, so you don't need to build anything.
+The commands below use `docker`; **on a machine with Podman, type `podman`
+instead** (same options; rootless Podman needs no `--user`):
 
     docker pull ghcr.io/mottelet/cfdem-pfm:24.01-of6
     docker tag  ghcr.io/mottelet/cfdem-pfm:24.01-of6 cfdem-pfm:24.01-of6

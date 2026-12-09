@@ -17,7 +17,23 @@ Everything is installed in `/opt/cfdem`. The tutorials are in
 Apple-silicon Macs (M1/M2/…) are not supported natively (the image would run
 under slow emulation).
 
-In the commands below, `docker` can be replaced by `podman`.
+**Docker or Podman?** Either works, with the same commands: where this guide
+writes `docker`, type `podman` if that is what your machine has (many Linux
+servers have Podman, which needs no administrator daemon). To check:
+`docker --version` or `podman --version`. If you have neither, ask your
+administrator, or install one: `sudo apt install podman` (Debian/Ubuntu) or
+`sudo dnf install podman` (Fedora/RHEL/Rocky). Rootless Podman needs a range of
+sub-user IDs for your account (`grep $USER /etc/subuid`); the installation
+usually sets it up.
+
+Differences to know (details in section 3):
+
+| | Docker (Linux) | Podman (rootless) |
+|---|---|---|
+| image names | `cfdem-pfm:24.01-of6` | same (`podman tag` makes it `localhost/cfdem-pfm:…`) |
+| files created in your folder | belong to root, unless `--user $(id -u):$(id -g)` | belong to you, no option needed |
+| `--user` | recommended | not needed (and it can fail, see troubleshooting) |
+| SELinux machines | `-v …:/work:Z` | `-v …:/work:Z` |
 
 ---
 
@@ -28,15 +44,20 @@ docker pull ghcr.io/mottelet/cfdem-pfm:24.01-of6
 docker tag  ghcr.io/mottelet/cfdem-pfm:24.01-of6 cfdem-pfm:24.01-of6   # short name used below
 ```
 
-The download is about 1.7 GB. (With Podman, use the full name
-`docker.io`-style: `podman pull ghcr.io/mottelet/cfdem-pfm:24.01-of6`.)
+The download is about 1.7 GB. With Podman, always give the full registry name
+(`ghcr.io/…`): it has no default registry for short names.
+
+```bash
+podman pull ghcr.io/mottelet/cfdem-pfm:24.01-of6
+podman tag  ghcr.io/mottelet/cfdem-pfm:24.01-of6 cfdem-pfm:24.01-of6
+```
 
 *Without internet access to GitHub:* ask for the file `cfdem-pfm-24.01-of6.tar.gz`
-and load it with `docker load -i cfdem-pfm-24.01-of6.tar.gz`.
+and load it with `docker load -i cfdem-pfm-24.01-of6.tar.gz` (or `podman load -i …`).
 
 *Advanced:* build it yourself from the repository
 (<https://github.com/mottelet/cfdem-suite>) with
-`docker build --build-arg JOBS=8 -t cfdem-pfm:24.01-of6 .` — this takes 1 to 2 hours.
+`docker build --build-arg JOBS=8 -t cfdem-pfm:24.01-of6 .` (or `podman build …`) — this takes 1 to 2 hours.
 
 ## 2. Check that it works
 
@@ -62,7 +83,7 @@ docker run --rm -v "$PWD":/work cfdem-pfm:24.01-of6 \
 `-v "$PWD":/work` makes the current folder visible as `/work` in the container.
 
 Notes:
-* **Docker on Linux:** add `--user $(id -u):$(id -g)` to every `docker run`, so
+* **Docker on Linux (not Podman):** add `--user $(id -u):$(id -g)` to every `docker run`, so
   that the files you create belong to you and not to root.
   Docker Desktop (Windows/Mac) and rootless Podman don't need it.
 * **Linux with SELinux** (Fedora, Rocky, RHEL…): use `-v "$PWD":/work:Z`.
@@ -169,6 +190,8 @@ your work folder.
 | Symptom | Cause / fix |
 |---|---|
 | `permission denied` when writing in `/work` | add `--user $(id -u):$(id -g)` (Docker on Linux), or `:Z` on the `-v` option with SELinux |
+| `crun: setresgid … Invalid argument` (Podman) | your Podman has only one user-ID mapping (no `/etc/subuid` range): remove `--user`; files you create still belong to you |
+| `short-name … did not resolve` / `requested access to the resource is denied` (Podman) | use the full name `ghcr.io/mottelet/cfdem-pfm:24.01-of6` in `pull` |
 | `There are not enough slots available` | you asked for more processes than cores: lower `-np` (and `numberOfSubdomains`) |
 | Files in the work folder belong to root | Docker on Linux without `--user`; fix with `sudo chown -R $USER .` |
 | `exec format error` | wrong CPU architecture (ARM machine): the image is x86_64 only |
